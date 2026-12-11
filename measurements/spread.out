@@ -1,0 +1,12 @@
+{"num": "EP4488417", "weak": [0, 8, false], "strong": [0, 7, false]}
+{"num": "EP4625155", "weak": [0, 9, true], "strong": [0, 10, false]}
+{"num": "EP4641355", "weak": [0, 0, false], "strong": [0, 6, false]}
+{"num": "EP4650965", "weak": [0, 9, true], "strong": [0, 10, false]}
+{"num": "EP4657263", "weak": [0, 4, false], "strong": [0, 10, false]}
+{"num": "EP4657276", "weak": [0, 4, false], "strong": [0, 8, false]}
+{"num": "EP4672219", "weak": [0, 8, false], "strong": [0, 10, false]}
+{"num": "EP4650549", "weak": [1, 9, false], "strong": [1, 10, false]}
+{"num": "EP4650515", "weak": [0, 7, true], "strong": [1, 8, false]}
+{"num": "EP4679396", "weak": [0, 8, false], "strong": [0, 10, false]}
+all: cases 10, examiner X/Y numbers 20; weak hits 1 (1 cases); strong hits 2 (2 cases)
+no leak: cases 7, examiner X/Y numbers 16; weak hits 1 (1 cases); strong hits 1 (1 cases)

@@ -1,0 +1,820 @@
+[
+ {
+  "num": "EP4455286",
+  "week": "20261202",
+  "a2": "20241030",
+  "a3": "20261202",
+  "filing": "20220517",
+  "prio": "20210517",
+  "divisional": true,
+  "ipc": "C12P",
+  "n": 5,
+  "cats": [
+   "A",
+   "A",
+   "X,P",
+   "E",
+   "A"
+  ],
+  "pat": 5,
+  "npl": 0,
+  "X": 1,
+  "Y": 0,
+  "A": 3,
+  "parents": [
+   "4341416"
+  ],
+  "parent_sr": [],
+  "a3_pat": 5,
+  "overlap": 0,
+  "claim1_in_A2": true,
+  "a2_has_srep": false,
+  "parent_docs": [],
+  "overlap2": 0,
+  "a3_patn": 5
+ },
+ {
+  "num": "EP4799794",
+  "week": "20261202",
+  "a2": "20260902",
+  "a3": "20261202",
+  "filing": "20181107",
+  "prio": "20171107",
+  "divisional": true,
+  "ipc": "C09D",
+  "n": 6,
+  "cats": [
+   "X",
+   "X",
+   "X",
+   "X",
+   "X",
+   "X"
+  ],
+  "pat": 6,
+  "npl": 0,
+  "X": 6,
+  "Y": 0,
+  "A": 0,
+  "parents": [
+   "4141075",
+   "3707214"
+  ],
+  "parent_sr": [
+   "EP4141075A1"
+  ],
+  "a3_pat": 6,
+  "overlap": 6,
+  "claim1_in_A2": true,
+  "a2_has_srep": false,
+  "parent_docs": [
+   "EP4141075A1"
+  ],
+  "overlap2": 6,
+  "a3_patn": 6
+ },
+ {
+  "num": "EP4806922",
+  "week": "20261202",
+  "a2": "20260916",
+  "a3": "20261202",
+  "filing": "20240725",
+  "prio": "20230726",
+  "divisional": true,
+  "ipc": "C07K",
+  "n": 8,
+  "cats": [
+   "Y",
+   "Y",
+   "Y",
+   "Y",
+   "Y",
+   "Y",
+   "Y",
+   "X,P"
+  ],
+  "pat": 8,
+  "npl": 0,
+  "X": 1,
+  "Y": 7,
+  "A": 0,
+  "parents": [
+   "4750812"
+  ],
+  "parent_sr": [],
+  "a3_pat": 8,
+  "overlap": 0,
+  "claim1_in_A2": true,
+  "a2_has_srep": false,
+  "parent_docs": [],
+  "overlap2": 0,
+  "a3_patn": 8
+ },
+ {
+  "num": "EP4810737",
+  "week": "20261202",
+  "a2": "20260923",
+  "a3": "20261202",
+  "filing": "20200716",
+  "prio": "20190716",
+  "divisional": true,
+  "ipc": "E04F",
+  "n": 5,
+  "cats": [
+   "X",
+   "Y",
+   "X",
+   "X",
+   "A"
+  ],
+  "pat": 5,
+  "npl": 0,
+  "X": 3,
+  "Y": 1,
+  "A": 1,
+  "parents": [
+   "3999695"
+  ],
+  "parent_sr": [],
+  "a3_pat": 5,
+  "overlap": 0,
+  "claim1_in_A2": true,
+  "a2_has_srep": false,
+  "parent_docs": [],
+  "overlap2": 0,
+  "a3_patn": 5
+ },
+ {
+  "num": "EP4815076",
+  "week": "20261202",
+  "a2": "20260930",
+  "a3": "20261202",
+  "filing": "20240308",
+  "prio": "20230406",
+  "divisional": true,
+  "ipc": "B64D",
+  "n": 6,
+  "cats": [
+   "A",
+   "A",
+   "A",
+   "A",
+   "A",
+   "A"
+  ],
+  "pat": 6,
+  "npl": 0,
+  "X": 0,
+  "Y": 0,
+  "A": 6,
+  "parents": [
+   "4620825",
+   "4442578"
+  ],
+  "parent_sr": [
+   "EP4620825A3",
+   "EP4442578A1"
+  ],
+  "a3_pat": 6,
+  "overlap": 6,
+  "claim1_in_A2": true,
+  "a2_has_srep": false,
+  "parent_docs": [
+   "EP4620825A3",
+   "EP4442578A1"
+  ],
+  "overlap2": 6,
+  "a3_patn": 6
+ },
+ {
+  "num": "EP4827068",
+  "week": "20261202",
+  "a2": "20261021",
+  "a3": "20261202",
+  "filing": "20230217",
+  "prio": "20220217",
+  "divisional": true,
+  "ipc": "H04L",
+  "n": 3,
+  "cats": [
+   "A",
+   "A",
+   "A"
+  ],
+  "pat": 3,
+  "npl": 0,
+  "X": 0,
+  "Y": 0,
+  "A": 3,
+  "parents": [
+   "4480166"
+  ],
+  "parent_sr": [],
+  "a3_pat": 3,
+  "overlap": 0,
+  "claim1_in_A2": true,
+  "a2_has_srep": false,
+  "parent_docs": [],
+  "overlap2": 0,
+  "a3_patn": 3
+ },
+ {
+  "num": "EP4574960",
+  "week": "20261028",
+  "a2": "20250625",
+  "a3": "20261028",
+  "filing": "20241004",
+  "prio": "20231006",
+  "divisional": false,
+  "ipc": "C12M",
+  "n": 3,
+  "cats": [
+   "A",
+   "A",
+   "A"
+  ],
+  "pat": 3,
+  "npl": 0,
+  "X": 0,
+  "Y": 0,
+  "A": 3,
+  "parents": [],
+  "parent_sr": [],
+  "a3_pat": 3,
+  "overlap": 0,
+  "claim1_in_A2": true,
+  "a2_has_srep": false,
+  "parent_docs": [],
+  "overlap2": 0,
+  "a3_patn": 3
+ },
+ {
+  "num": "EP4776583",
+  "week": "20261028",
+  "a2": "20260715",
+  "a3": "20261028",
+  "filing": "20220128",
+  "prio": "20210128",
+  "divisional": true,
+  "ipc": "H02J",
+  "n": 2,
+  "cats": [
+   "A",
+   "A"
+  ],
+  "pat": 2,
+  "npl": 0,
+  "X": 0,
+  "Y": 0,
+  "A": 2,
+  "parents": [
+   "4285463"
+  ],
+  "parent_sr": [],
+  "a3_pat": 2,
+  "overlap": 0,
+  "claim1_in_A2": true,
+  "a2_has_srep": false,
+  "parent_docs": [],
+  "overlap2": 0,
+  "a3_patn": 2
+ },
+ {
+  "num": "EP4786765",
+  "week": "20261028",
+  "a2": "20260805",
+  "a3": "20261028",
+  "filing": "20211129",
+  "prio": "20210222",
+  "divisional": true,
+  "ipc": "F02M",
+  "n": 5,
+  "cats": [
+   "X",
+   "X",
+   "X",
+   "X",
+   "A"
+  ],
+  "pat": 5,
+  "npl": 0,
+  "X": 4,
+  "Y": 0,
+  "A": 1,
+  "parents": [
+   "4047199"
+  ],
+  "parent_sr": [
+   "EP4047199A1"
+  ],
+  "a3_pat": 5,
+  "overlap": 4,
+  "claim1_in_A2": true,
+  "a2_has_srep": false,
+  "parent_docs": [
+   "EP4047199A1"
+  ],
+  "overlap2": 4,
+  "a3_patn": 5
+ },
+ {
+  "num": "EP4791159",
+  "week": "20261028",
+  "a2": "20260812",
+  "a3": "20261028",
+  "filing": "20200618",
+  "prio": "20190904",
+  "divisional": true,
+  "ipc": "H10K",
+  "n": 3,
+  "cats": [
+   "X",
+   "X",
+   "Y"
+  ],
+  "pat": 3,
+  "npl": 0,
+  "X": 2,
+  "Y": 1,
+  "A": 0,
+  "parents": [
+   "3790052"
+  ],
+  "parent_sr": [
+   "EP3790052A3"
+  ],
+  "a3_pat": 3,
+  "overlap": 3,
+  "claim1_in_A2": true,
+  "a2_has_srep": false,
+  "parent_docs": [
+   "EP3790052A3"
+  ],
+  "overlap2": 3,
+  "a3_patn": 3
+ },
+ {
+  "num": "EP4796410",
+  "week": "20261028",
+  "a2": "20260826",
+  "a3": "20261028",
+  "filing": "20191004",
+  "prio": "20181005",
+  "divisional": true,
+  "ipc": "B60L",
+  "n": 5,
+  "cats": [
+   "A",
+   "A",
+   "A",
+   "A",
+   "A"
+  ],
+  "pat": 5,
+  "npl": 0,
+  "X": 0,
+  "Y": 0,
+  "A": 5,
+  "parents": [
+   "3632731"
+  ],
+  "parent_sr": [
+   "EP3632731A1"
+  ],
+  "a3_pat": 5,
+  "overlap": 4,
+  "claim1_in_A2": true,
+  "a2_has_srep": false,
+  "parent_docs": [
+   "EP3632731A1"
+  ],
+  "overlap2": 4,
+  "a3_patn": 5
+ },
+ {
+  "num": "EP4800965",
+  "week": "20261028",
+  "a2": "20260902",
+  "a3": "20261028",
+  "filing": "20220930",
+  "prio": "20211002",
+  "divisional": true,
+  "ipc": "H04L",
+  "n": 3,
+  "cats": [
+   "X",
+   "A",
+   "A"
+  ],
+  "pat": 2,
+  "npl": 1,
+  "X": 1,
+  "Y": 0,
+  "A": 2,
+  "parents": [
+   "4503501",
+   "4409814"
+  ],
+  "parent_sr": [],
+  "a3_pat": 2,
+  "overlap": 0,
+  "claim1_in_A2": true,
+  "a2_has_srep": false,
+  "parent_docs": [],
+  "overlap2": 0,
+  "a3_patn": 2
+ },
+ {
+  "num": "EP4556565",
+  "week": "20260805",
+  "a2": "20250521",
+  "a3": "20260805",
+  "filing": "20200528",
+  "prio": "20190528",
+  "divisional": true,
+  "ipc": "C12N",
+  "n": 5,
+  "cats": [
+   "A",
+   "A",
+   "A",
+   "X",
+   "X"
+  ],
+  "pat": 2,
+  "npl": 3,
+  "X": 2,
+  "Y": 0,
+  "A": 3,
+  "parents": [
+   "3976791"
+  ],
+  "parent_sr": [],
+  "a3_pat": 2,
+  "overlap": 0,
+  "claim1_in_A2": true,
+  "a2_has_srep": false,
+  "parent_docs": [],
+  "overlap2": 0,
+  "a3_patn": 2
+ },
+ {
+  "num": "EP4737268",
+  "week": "20260805",
+  "a2": "20260506",
+  "a3": "20260805",
+  "filing": "20210528",
+  "prio": "20200529",
+  "divisional": true,
+  "ipc": "B62B",
+  "n": 3,
+  "cats": [
+   "A",
+   "A",
+   "A"
+  ],
+  "pat": 3,
+  "npl": 0,
+  "X": 0,
+  "Y": 0,
+  "A": 3,
+  "parents": [
+   "4157693"
+  ],
+  "parent_sr": [],
+  "a3_pat": 3,
+  "overlap": 0,
+  "claim1_in_A2": true,
+  "a2_has_srep": false,
+  "parent_docs": [],
+  "overlap2": 0,
+  "a3_patn": 3
+ },
+ {
+  "num": "EP4744709",
+  "week": "20260805",
+  "a2": "20260520",
+  "a3": "20260805",
+  "filing": "20170531",
+  "prio": "20160606",
+  "divisional": true,
+  "ipc": "A61B",
+  "n": 2,
+  "cats": [
+   "A",
+   "A"
+  ],
+  "pat": 2,
+  "npl": 0,
+  "X": 0,
+  "Y": 0,
+  "A": 2,
+  "parents": [
+   "4473995",
+   "3463035"
+  ],
+  "parent_sr": [
+   "EP4473995A3"
+  ],
+  "a3_pat": 2,
+  "overlap": 2,
+  "claim1_in_A2": true,
+  "a2_has_srep": false,
+  "parent_docs": [
+   "EP4473995A3"
+  ],
+  "overlap2": 2,
+  "a3_patn": 2
+ },
+ {
+  "num": "EP4750170",
+  "week": "20260805",
+  "a2": "20260527",
+  "a3": "20260805",
+  "filing": "20230414",
+  "prio": "20220414",
+  "divisional": true,
+  "ipc": "H04W",
+  "n": 2,
+  "cats": [
+   "Y",
+   "Y"
+  ],
+  "pat": 2,
+  "npl": 0,
+  "X": 0,
+  "Y": 2,
+  "A": 0,
+  "parents": [
+   "4494414"
+  ],
+  "parent_sr": [],
+  "a3_pat": 2,
+  "overlap": 0,
+  "claim1_in_A2": true,
+  "a2_has_srep": false,
+  "parent_docs": [],
+  "overlap2": 0,
+  "a3_patn": 2
+ },
+ {
+  "num": "EP4753420",
+  "week": "20260805",
+  "a2": "20260603",
+  "a3": "20260805",
+  "filing": "20221026",
+  "prio": "20211101",
+  "divisional": true,
+  "ipc": "H10K",
+  "n": 4,
+  "cats": [
+   "X",
+   "A",
+   "A",
+   "X"
+  ],
+  "pat": 4,
+  "npl": 0,
+  "X": 2,
+  "Y": 0,
+  "A": 2,
+  "parents": [
+   "4175445"
+  ],
+  "parent_sr": [
+   "EP4175445A1"
+  ],
+  "a3_pat": 4,
+  "overlap": 2,
+  "claim1_in_A2": true,
+  "a2_has_srep": false,
+  "parent_docs": [
+   "EP4175445A1"
+  ],
+  "overlap2": 2,
+  "a3_patn": 4
+ },
+ {
+  "num": "EP4764293",
+  "week": "20260805",
+  "a2": "20260624",
+  "a3": "20260805",
+  "filing": "20251110",
+  "prio": "20241220",
+  "divisional": false,
+  "ipc": "F16M",
+  "n": 3,
+  "cats": [
+   "X",
+   "X",
+   "X"
+  ],
+  "pat": 3,
+  "npl": 0,
+  "X": 3,
+  "Y": 0,
+  "A": 0,
+  "parents": [],
+  "parent_sr": [],
+  "a3_pat": 3,
+  "overlap": 0,
+  "claim1_in_A2": true,
+  "a2_has_srep": false,
+  "parent_docs": [],
+  "overlap2": 0,
+  "a3_patn": 3
+ },
+ {
+  "num": "EP4455741",
+  "week": "20260304",
+  "a2": "20241030",
+  "a3": "20260304",
+  "filing": "20210426",
+  "prio": "20200427",
+  "divisional": true,
+  "ipc": "G02B",
+  "n": 4,
+  "cats": [
+   "A",
+   "A",
+   "T",
+   "A"
+  ],
+  "pat": 2,
+  "npl": 2,
+  "X": 0,
+  "Y": 0,
+  "A": 3,
+  "parents": [
+   "4143613"
+  ],
+  "parent_sr": [],
+  "a3_pat": 2,
+  "overlap": 0,
+  "claim1_in_A2": true,
+  "a2_has_srep": false,
+  "parent_docs": [],
+  "overlap2": 0,
+  "a3_patn": 2
+ },
+ {
+  "num": "EP4650515",
+  "week": "20260304",
+  "a2": "20251119",
+  "a3": "20260304",
+  "filing": "20250519",
+  "prio": "20240517",
+  "divisional": false,
+  "ipc": "D21F",
+  "n": 4,
+  "cats": [
+   "X",
+   "A",
+   "A",
+   "A"
+  ],
+  "pat": 4,
+  "npl": 0,
+  "X": 1,
+  "Y": 0,
+  "A": 3,
+  "parents": [],
+  "parent_sr": [],
+  "a3_pat": 4,
+  "overlap": 0,
+  "claim1_in_A2": true,
+  "a2_has_srep": false,
+  "parent_docs": [],
+  "overlap2": 0,
+  "a3_patn": 4
+ },
+ {
+  "num": "EP4657402",
+  "week": "20260304",
+  "a2": "20251203",
+  "a3": "20260304",
+  "filing": "20181217",
+  "prio": "20171215",
+  "divisional": true,
+  "ipc": "A63F",
+  "n": 3,
+  "cats": [
+   "X",
+   "A",
+   "A"
+  ],
+  "pat": 3,
+  "npl": 0,
+  "X": 1,
+  "Y": 0,
+  "A": 2,
+  "parents": [
+   "3723882"
+  ],
+  "parent_sr": [],
+  "a3_pat": 3,
+  "overlap": 0,
+  "claim1_in_A2": true,
+  "a2_has_srep": false,
+  "parent_docs": [],
+  "overlap2": 0,
+  "a3_patn": 3
+ },
+ {
+  "num": "EP4663175",
+  "week": "20260304",
+  "a2": "20251217",
+  "a3": "20260304",
+  "filing": "20190628",
+  "prio": "20180712",
+  "divisional": true,
+  "ipc": "A61F",
+  "n": 5,
+  "cats": [
+   "X",
+   "Y",
+   "X",
+   "X",
+   "X"
+  ],
+  "pat": 5,
+  "npl": 0,
+  "X": 4,
+  "Y": 1,
+  "A": 0,
+  "parents": [
+   "3820419"
+  ],
+  "parent_sr": [],
+  "a3_pat": 5,
+  "overlap": 0,
+  "claim1_in_A2": true,
+  "a2_has_srep": false,
+  "parent_docs": [],
+  "overlap2": 0,
+  "a3_patn": 5
+ },
+ {
+  "num": "EP4668974",
+  "week": "20260304",
+  "a2": "20251224",
+  "a3": "20260304",
+  "filing": "20190311",
+  "prio": null,
+  "divisional": true,
+  "ipc": "H04L",
+  "n": 3,
+  "cats": [
+   "X",
+   "X",
+   "Y"
+  ],
+  "pat": 0,
+  "npl": 3,
+  "X": 2,
+  "Y": 1,
+  "A": 0,
+  "parents": [
+   "3940981"
+  ],
+  "parent_sr": [],
+  "a3_pat": 0,
+  "overlap": 0,
+  "claim1_in_A2": true,
+  "a2_has_srep": false,
+  "parent_docs": [],
+  "overlap2": 0,
+  "a3_patn": 0
+ },
+ {
+  "num": "EP4676090",
+  "week": "20260304",
+  "a2": "20260107",
+  "a3": "20260304",
+  "filing": "20240205",
+  "prio": null,
+  "divisional": true,
+  "ipc": "H04R",
+  "n": 2,
+  "cats": [
+   "X",
+   "A"
+  ],
+  "pat": 2,
+  "npl": 0,
+  "X": 1,
+  "Y": 0,
+  "A": 1,
+  "parents": [
+   "4672781"
+  ],
+  "parent_sr": [],
+  "a3_pat": 2,
+  "overlap": 0,
+  "claim1_in_A2": true,
+  "a2_has_srep": false,
+  "parent_docs": [],
+  "overlap2": 0,
+  "a3_patn": 2
+ }
+]

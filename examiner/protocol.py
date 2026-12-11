@@ -1,0 +1,68 @@
+"""Examiner subnet protocol: rounds, the owner's question list, sealed miner answers.
+
+Round r covers blocks [r * ROUND_BLOCKS, (r + 1) * ROUND_BLOCKS). The owner hotkey posts the
+round's questions as a plain commitment:  ex1|<round>|EP4812345,EP4812346,...
+A miner posts its answers to that round as a timelocked commitment that the chain reveals at the
+drand round matching the round's close, so no miner can read another's answer before then. The
+plaintext is zlib-compressed scoring.encode() output prefixed with the round number.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import zlib
+
+ROUND_BLOCKS = 7200          # one day at 12 s a block
+QUESTIONS_PER_ROUND = 4      # direct filings are about 22 a week (sample of 80 A2s, 2026-12-11)
+BLOCK_SECONDS = 12
+CLOSE_MARGIN_BLOCKS = 25     # answers must land this many blocks before the close
+PREFIX = "ex1"
+
+
+def round_of(block: int) -> int:
+    return block // ROUND_BLOCKS
+
+
+def close_block(rnd: int) -> int:
+    return (rnd + 1) * ROUND_BLOCKS
+
+
+def close_time(rnd: int, now_block: int, now: dt.datetime | None = None) -> dt.datetime:
+    now = now or dt.datetime.now(dt.timezone.utc)
+    return now + dt.timedelta(seconds=(close_block(rnd) - now_block) * BLOCK_SECONDS)
+
+
+def questions_text(rnd: int, nums: list[str]) -> str:
+    text = f"{PREFIX}|{rnd}|{','.join(nums)}"
+    if len(text.encode()) > 128:
+        raise ValueError("question list exceeds a 128-byte raw commitment")
+    return text
+
+
+def parse_questions(text: str) -> tuple[int, list[str]] | None:
+    parts = (text or "").strip().split("|")
+    if len(parts) != 3 or parts[0] != PREFIX or not parts[1].isdigit():
+        return None
+    nums = [n for n in parts[2].split(",") if n.startswith("EP") and n[2:].isdigit()]
+    return int(parts[1]), nums
+
+
+def seal_payload(rnd: int, encoded_answers: str) -> str:
+    """Hex of the zlib-compressed '<round>#<answers>' plaintext, for commitment_info(encoding='hex')."""
+    return zlib.compress(f"{rnd}#{encoded_answers}".encode(), 9).hex()
+
+
+def open_payload(data: bytes | str) -> tuple[int, str] | None:
+    if isinstance(data, str):
+        data = data[2:] if data.startswith("0x") else data
+        try:
+            raw = bytes.fromhex(data)
+        except ValueError:
+            return None
+    else:
+        raw = bytes(data)
+    try:
+        text = zlib.decompress(raw).decode()
+    except (zlib.error, UnicodeDecodeError):
+        return None
+    rnd, _, body = text.partition("#")
+    return (int(rnd), body) if rnd.isdigit() else None

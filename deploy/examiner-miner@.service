@@ -1,0 +1,29 @@
+[Unit]
+Description=Examiner reference miner %i (testnet)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=examiner
+Group=examiner
+Environment=HOME=/opt/examiner/home
+Environment=PATH=/opt/examiner/home/.local/bin:/usr/bin:/bin
+Environment=EPO_CACHE=/var/lib/examiner/epo-cache
+Environment=EXAMINER_MINER_STATE=/var/lib/examiner
+EnvironmentFile=/etc/examiner/examiner.env
+EnvironmentFile=/etc/examiner/miner-%i.env
+EnvironmentFile=/etc/examiner-claude.env
+ExecStart=/opt/examiner/venv/bin/python -I /opt/examiner/app/miner.py --netuid ${EXAMINER_NETUID} --hotkey %i --strategy ${EXAMINER_STRATEGY}
+Restart=always
+RestartSec=120
+StateDirectory=examiner
+StateDirectoryMode=0700
+MemoryMax=700M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/opt/examiner/home
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
