@@ -1,50 +1,90 @@
-"""Planted cases for scoring.py: each attack the mechanism claims to stop must earn no more than
-honest search. Run from this folder: python3 -I -m unittest discover -s . -p 'test_*.py'"""
+"""Scoring rule: each attack the design review named must lose or earn nothing.
+Run from this folder: python3 -I -m unittest discover -s . -p 'test_*.py'"""
+import math
+import random
 import unittest
 
-from scoring import Answer, encode, parse, score_question, weights
+import scoring as S
 
-GOLD = {"US20200222457", "WO2019104069", "EP2543398"}
+GOLD = {"US10961736", "US20200001111", "WO2019104069"}
+KNOWN = {"WO2019104069"}
+B = S.BASE_RATE
 
 
-class Scoring(unittest.TestCase):
-    def test_copying_known_art_pays_nothing(self):
-        known = {"US20200222457", "WO2019104069"}
-        copier = Answer(1, 100, [("US20200222457", 0.9), ("WO2019104069", 0.9)])
-        self.assertEqual(score_question([copier], GOLD, known)[1], 0.0)
+class Rule(unittest.TestCase):
+    def test_wire_round_trip(self):
+        ans = {"EP4650549": [("US10961736", 0.7), ("WO2015038714", 0.4)]}
+        self.assertEqual(S.parse(S.encode(ans)), ans)
 
-    def test_first_finder_takes_the_reference(self):
-        s = score_question([Answer(1, 100, [("EP2543398", 0.6)]), Answer(2, 140, [("EP2543398", 0.6)])], GOLD, set())
-        self.assertEqual((s[1], s[2]), (1.0, 0.0))
+    def test_parse_drops_bad_and_duplicates(self):
+        got = S.parse("EP1=US10961736:70,US10961736:60,BAD,US1:0,US2:100,US3:x")
+        self.assertEqual(got, {"EP1": [("US10961736", 0.7)]})
 
-    def test_same_block_splits(self):
-        s = score_question([Answer(1, 100, [("EP2543398", 0.6)]), Answer(2, 100, [("EP2543398", 0.6)])], GOLD, set())
-        self.assertEqual((s[1], s[2]), (0.5, 0.5))
+    def test_cap(self):
+        many = ",".join(f"US{10000000 + i}:5" for i in range(40))
+        self.assertEqual(len(S.parse("EP1=" + many)["EP1"]), S.MAX_REFS)
 
-    def test_a_farm_shares_one_reward(self):
-        farm = [Answer(10 + i, 100, [("EP2543398", 0.6), ("US19990000001", 0.9)]) for i in range(9)]
-        s = score_question(farm, GOLD, set())
-        self.assertAlmostEqual(sum(s.values()), 1.0)
+    def test_a_find_pays_and_a_miss_costs(self):
+        sc = S.score_question([S.Answer("a", [("US10961736", 0.5)]), S.Answer("b", [("US19990000001", 0.5)])], GOLD, KNOWN)
+        self.assertAlmostEqual(sc["a"], math.log(0.5 / B))
+        self.assertLess(sc["b"], 0)
 
-    def test_spam_earns_nothing(self):
-        spam = Answer(1, 100, [(f"US2020000{i:04d}", 0.95) for i in range(10)])
-        self.assertEqual(score_question([spam], GOLD, set())[1], 0.0)
+    def test_known_art_loses(self):
+        sc = S.score_question([S.Answer("copier", [("WO2019104069", 0.9)])], GOLD, KNOWN)
+        self.assertLess(sc["copier"], 0)
 
-    def test_independent_finds_add_up(self):
-        s = score_question([Answer(1, 100, [("EP2543398", 0.5)]), Answer(2, 100, [("WO2019104069", 0.5)])], GOLD, set())
-        self.assertEqual((s[1], s[2]), (1.0, 1.0))
+    def test_a_guess_at_the_base_rate_scores_zero_either_way(self):
+        for n in ("US10961736", "US19990000001"):
+            sc = S.score_question([S.Answer("g", [(n, B)])], GOLD, KNOWN)
+            self.assertAlmostEqual(sc["g"], 0.0)
 
-    def test_wire_format_round_trip_and_garbage(self):
-        text = encode({"EP4799794": [("US2021123146", 0.8), ("WO2023177298A1", 0.4)]})
-        back = parse(text + ";EP1=bad,US1:abc,US2:0,US3:100")
-        self.assertEqual(back["EP4799794"], [("US20210123146", 0.8), ("WO2023177298", 0.4)])
-        self.assertEqual(back["EP1"], [])
+    def test_a_duplicated_answer_splits_instead_of_multiplying(self):
+        one = S.score_question([S.Answer("solo", [("US10961736", 0.6)])], GOLD, KNOWN)["solo"]
+        farm = S.score_question([S.Answer(f"f{i}", [("US10961736", 0.6)]) for i in range(10)], GOLD, KNOWN)
+        self.assertAlmostEqual(sum(farm.values()), one)
 
-    def test_weights_normalise_and_zero_stays_zero(self):
-        self.assertEqual(weights([], [1, 2]), {1: 0.0, 2: 0.0})
-        w = weights([{1: 1.0, 2: 3.0}], [1, 2, 3])
-        self.assertAlmostEqual(w[2], 0.75)
-        self.assertEqual(w[3], 0.0)
+    def test_spreading_uninformed_guesses_over_uids_has_no_positive_expectation(self):
+        """A farm that lists refs hitting at the base rate, each stated confidently, loses on average;
+        stated at the base rate, it earns exactly nothing. Expected score per ref, analytically."""
+        for p in (0.05, 0.2, 0.9):
+            ev = B * S.ref_score(p, True) + (1 - B) * S.ref_score(p, False)
+            self.assertLess(ev, 0, p)
+        self.assertAlmostEqual(B * S.ref_score(B, True) + (1 - B) * S.ref_score(B, False), 0.0)
+
+    def test_spray_farm_simulated(self):
+        rng = random.Random(7)
+        payable = {f"US{i}" for i in range(4)}
+        total = 0.0
+        for _ in range(500):          # 500 questions, 20 UIDs x 25 refs, each a 2% shot at 90% stated
+            for _uid in range(20):
+                for _ in range(25):
+                    hit = rng.random() < B
+                    total += S.ref_score(0.9, hit)
+        self.assertLess(total, 0)
+        _ = payable
+
+    def test_the_rule_is_proper(self):
+        """Stating the true probability maximises expected score."""
+        for q in (0.05, 0.2, 0.5):
+            ev = lambda p: q * S.ref_score(p, True) + (1 - q) * S.ref_score(p, False)
+            best = max((ev(p / 100), p / 100) for p in range(1, 100))[1]
+            self.assertAlmostEqual(best, q, places=2)
+
+    def test_debt_is_kept_and_only_the_total_is_floored(self):
+        tot = S.totals([(0, {"farm": -5.0, "good": 1.0}), (0, {"farm": 2.0})])
+        self.assertEqual(tot, {"farm": -3.0, "good": 1.0})
+        w = S.weights(tot, {"farm": 3, "good": 1})
+        self.assertEqual(w, {3: 0.0, 1: 1.0})
+
+    def test_scores_follow_the_hotkey_not_the_uid(self):
+        """A uid re-registered by a stranger does not inherit the old hotkey's score."""
+        w = S.weights({"old_hotkey": 5.0}, {"new_hotkey": 1})
+        self.assertEqual(w, {})
+
+    def test_decay(self):
+        self.assertAlmostEqual(S.decay(S.HALF_LIFE_DAYS), 0.5)
+        tot = S.totals([(S.HALF_LIFE_DAYS, {"a": 2.0})])
+        self.assertAlmostEqual(tot["a"], 1.0)
 
 
 if __name__ == "__main__":

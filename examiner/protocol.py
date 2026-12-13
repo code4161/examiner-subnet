@@ -1,7 +1,8 @@
 """Examiner subnet protocol: rounds, the owner's question list, sealed miner answers.
 
 Round r covers blocks [r * ROUND_BLOCKS, (r + 1) * ROUND_BLOCKS). The owner hotkey posts the
-round's questions as a plain commitment:  ex1|<round>|EP4812345,EP4812346,...
+round's questions as a plain commitment:  ex2|<round>|<live EP numbers>|<replay EP numbers>
+(live questions are open applications; replay questions are settled ones used for demonstration).
 A miner posts its answers to that round as a timelocked commitment that the chain reveals at the
 drand round matching the round's close, so no miner can read another's answer before then. The
 plaintext is zlib-compressed scoring.encode() output prefixed with the round number.
@@ -13,9 +14,10 @@ import zlib
 
 ROUND_BLOCKS = 7200          # one day at 12 s a block
 QUESTIONS_PER_ROUND = 4      # direct filings are about 22 a week (sample of 80 A2s, 2026-12-11)
+REPLAY_PER_ROUND = 4
 BLOCK_SECONDS = 12
 CLOSE_MARGIN_BLOCKS = 25     # answers must land this many blocks before the close
-PREFIX = "ex1"
+PREFIX = "ex2"
 
 
 def round_of(block: int) -> int:
@@ -31,19 +33,19 @@ def close_time(rnd: int, now_block: int, now: dt.datetime | None = None) -> dt.d
     return now + dt.timedelta(seconds=(close_block(rnd) - now_block) * BLOCK_SECONDS)
 
 
-def questions_text(rnd: int, nums: list[str]) -> str:
-    text = f"{PREFIX}|{rnd}|{','.join(nums)}"
+def questions_text(rnd: int, live: list[str], replay: list[str] | None = None) -> str:
+    text = f"{PREFIX}|{rnd}|{','.join(live)}|{','.join(replay or [])}"
     if len(text.encode()) > 128:
         raise ValueError("question list exceeds a 128-byte raw commitment")
     return text
 
 
-def parse_questions(text: str) -> tuple[int, list[str]] | None:
+def parse_questions(text: str) -> tuple[int, list[str], list[str]] | None:
     parts = (text or "").strip().split("|")
-    if len(parts) != 3 or parts[0] != PREFIX or not parts[1].isdigit():
+    if len(parts) != 4 or parts[0] != PREFIX or not parts[1].isdigit():
         return None
-    nums = [n for n in parts[2].split(",") if n.startswith("EP") and n[2:].isdigit()]
-    return int(parts[1]), nums
+    ok = lambda csv: [n for n in csv.split(",") if n.startswith("EP") and n[2:].isdigit()]
+    return int(parts[1]), ok(parts[2]), ok(parts[3])
 
 
 def seal_payload(rnd: int, encoded_answers: str) -> str:

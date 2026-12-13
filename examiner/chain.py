@@ -29,15 +29,45 @@ def _text(data) -> str:
 
 
 def commitments(sub, netuid: int) -> list[dict]:
-    """Every neuron's commitment. While sealed, block is the commit block; once the chain has
-    revealed it, the SDK reports the reveal block there instead (the commit block is gone), so a
-    validator must record the commit block while the payload is still sealed."""
+    """Every neuron's commitment. Revealed payloads come from RevealedCommitments read raw, in one
+    map query: the SDK's NeuronCommitment.revealed drops the first payload byte (measured 2026-12-13,
+    '0x78da33...' on chain came back '0xda33...'), which destroys a zlib header. Commit blocks of
+    revealed answers come from chain history (sealed_at), not from here."""
+    raw = {str(hk): list(v or []) for hk, v in sub.query_map(("Commitments", "RevealedCommitments"), [netuid])}
     out = []
     for hotkey, c in sub.subnets.commitments(netuid).items():
-        revealed = [dict(reveal_block=b, plaintext=p) for b, p in (c.revealed or [])]
+        revealed = [dict(reveal_block=int(b), plaintext=p) for p, b in raw.pop(hotkey, [])]
         out.append(dict(hotkey=hotkey, uid=c.uid, block=c.block, text=_text(c.data),
                         encrypted=bool(c.encrypted), reveal_round=c.reveal_round, revealed=revealed))
+    for hotkey, v in raw.items():   # revealed, with no current commitment left
+        out.append(dict(hotkey=hotkey, uid=None, block=None, text="", encrypted=False, reveal_round=None,
+                        revealed=[dict(reveal_block=int(b), plaintext=p) for p, b in v]))
     return out
+
+
+def sealed_at(sub, netuid: int, hotkey: str, reveal_block: int) -> dict | None:
+    """The sealed commitment as the chain held it one block before its reveal: commit block and
+    reveal round, read from historical state. Measured 2026-12-13 on testnet (netuid 708, miner3):
+    CommitmentOf showed block 8,650,820 while sealed, was gone after the reveal at 8,650,837, and a
+    read at block 8,650,836 still returned 8,650,820; test.finney serves state 650,000 blocks back.
+    So any validator, including one that joins late or was down, rebuilds commit blocks from chain."""
+    r = sub.query(("Commitments", "CommitmentOf"), [netuid, hotkey], block=reveal_block - 1)
+    r = getattr(r, "value", r)
+    if not r:
+        return None
+    fields = (r.get("info") or {}).get("fields") or []
+    tle = next((f["TimelockEncrypted"] for f in fields if isinstance(f, dict) and "TimelockEncrypted" in f), None)
+    return dict(commit_block=int(r["block"]), reveal_round=(tle or {}).get("reveal_round"), sealed=tle is not None)
+
+
+def block_time(sub, block: int) -> int:
+    """Unix seconds of a block, from the Timestamp pallet (ms on chain)."""
+    v = sub.query(("Timestamp", "Now"), block=block)
+    return int(getattr(v, "value", v)) // 1000
+
+
+def block_hash(sub, block: int) -> str:
+    return str(sub._call(sub._client._block_hash(block))) if hasattr(sub, "_client") else ""
 
 
 def neurons(sub, netuid: int) -> list[dict]:
@@ -46,16 +76,22 @@ def neurons(sub, netuid: int) -> list[dict]:
                  incentive=n.incentive, emission=n.emission) for n in mg.neurons]
 
 
+def _dry_call(sub, call, w):
+    """plan() takes intents only; a raw call is dry-checked by encoding it for the signer, unsent."""
+    x = sub.prepare_call(call, address=w.hotkeypub.ss58_address)
+    return f"encoded {len(getattr(x, 'call_data', b''))} bytes for {w.hotkeypub.ss58_address[:8]}, not sent"
+
+
 def post_plain(sub, w, netuid: int, text: str, dry: bool = False):
     info, _ = commitment_info(text)
     call = bt.calls.Commitments.set_commitment(netuid=netuid, info=info)
-    return sub.plan(call, w) if dry else sub.submit_call(call, w, signer="hotkey")
+    return _dry_call(sub, call, w) if dry else sub.submit_call(call, w, signer="hotkey")
 
 
 def post_sealed(sub, w, netuid: int, hex_payload: str, reveal_round: int, dry: bool = False):
     info, actual = commitment_info(hex_payload, encoding="hex", reveal_round=reveal_round)
     call = bt.calls.Commitments.set_commitment(netuid=netuid, info=info)
-    res = sub.plan(call, w) if dry else sub.submit_call(call, w, signer="hotkey")
+    res = _dry_call(sub, call, w) if dry else sub.submit_call(call, w, signer="hotkey")
     return res, actual
 
 

@@ -35,9 +35,28 @@ Euro-PCT entries (B860 and B870) are published as bibliography only, with no cla
 
 One weekly list from 63 days earlier had 356 A2s. A sample of 80 read 63 divisionals, 12 Euro-PCT entries and 5 direct filings (6%), which is about 22 direct questions a week. Rounds are therefore one a day with 4 questions, direct filings first and divisionals as the fallback.
 
-## Settlement before the hackathon deadline (settle.py)
+## When the answer becomes public (mailed.py, read 2026-12-13)
 
-4,730 A2s published since 2026-06-01 had no A3 in the 2026-12-09 list. Weighting each by the 2025 cohort's delay distribution, conditioned on its current age, gives 821 expected to receive their A3 by 2027-01-09. The October 2026 cohort is the largest source: 1,066 open, 372 expected (35%).
+The A3 XML records the date the examiner's report was mailed to the applicant (date-search-report-mailed). From that date the report is in the application's public file, before the A3 publishes. Over the 305 cached A3s:
+
+| gap | min | 10th percentile | median | 90th percentile | max |
+|---|---|---|---|---|---|
+| A2 to report mailed, days | -7 | 14 | 43 | 314 | 1,105 |
+| report mailed to A3, days | 19 | 28 | 33 | 36 | 37 |
+| A2 to A3, days | 21 | 49 | 77 | 350 | 1,134 |
+
+So a question is clean only while its report has not been mailed, and the validator scores a question only if its round closed before the mailing date. Share of questions by the A2's age when a one-day round opens (mailed.out has every age):
+
+| age, days | still clean at the close | clean and settled within 60 days |
+|---|---|---|
+| 10 | 92.8% | 40.3% |
+| 20 | 84.6% | 43.9% |
+| 25 | 79.7% | 46.9% |
+| 30 | 72.5% | 39.7% |
+| 45 | 46.6% | 29.5% |
+| 75 | 17.0% | 0.3% |
+
+Live questions are therefore drawn at 20 to 30 days. No clean question settled within 28 days of its round at any age (at most 0.7%).
 
 ## Weak against strong search (spread.py)
 
@@ -49,3 +68,13 @@ Ten settled direct cases with 20 examiner X or Y numbers. Both arms ran the clau
 | strong | 2 to 5 | 2 of 20 | 2 of 10 |
 
 Three weak runs put the target's own number into a search query; without them 7 cases remain, with 1 hit in each arm. Ten cases cannot separate the arms. They show that generic web search reaches one examiner citation in ten, so a miner with structured patent search (classification, full text, family lookup) has wide room above the reference miner.
+
+Per listed reference, the weak arm listed 66 and hit 1 (1.5%), the strong arm listed 89 and hit 2 (2.2%): 3 of 155 overall. The scoring rule's base rate of 2% comes from this.
+
+## Commit blocks from chain history (testnet, 2026-12-13)
+
+A timelocked commitment from netuid 708's miner3 at block 8,650,820 revealed at 8,650,837. CommitmentOf showed block 8,650,820 while sealed and nothing after the reveal; a read of the same storage at block 8,650,836 still returned 8,650,820 and the reveal round. test.finney served state 650,000 blocks back. The validator reads every commit block this way.
+
+## Sealed payload size (testnet SDK 11.3.11, 2026-12-13)
+
+Timelock encryption adds 255 bytes. Four questions of random 10-digit publication numbers seal to 569 bytes at 10 references each, 829 at 20, 963 at 25 and 1,087 at 30, against the 1,024-byte limit of a timelocked commitment. Answers carry at most 25 references per question, and the miner drops its lowest-probability references if a payload would not fit.

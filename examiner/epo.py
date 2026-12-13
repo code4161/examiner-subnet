@@ -106,8 +106,14 @@ def citations(x: str) -> list[dict]:
     return out
 
 
-def question(num: str) -> dict | None:
-    """A question from an A2: claim 1, earliest priority, parent numbers, the known art at open."""
+def question(num: str, as_of: str | None = None) -> dict | None:
+    """A question from an A2: claim 1, earliest priority, parent numbers, and the known art public on
+    as_of (YYYYMMDD, the day the round opened). Only parent documents published on or before as_of
+    count, so any validator that rebuilds the question later gets the same known art.
+
+    Known art covers EP parents (divisionals) only. Citations made on non-EP family members (a US
+    or CN priority application's office actions) need a family source this server does not have;
+    family_checked=False records that gap per question instead of pretending it was checked."""
     x = document(num, "A2")
     if not x or "<B130>A2</B130>" not in x or "<B870>" in x:
         # A Euro-PCT entry (B870) is published as bibliography only; its WO publication carries
@@ -125,11 +131,12 @@ def question(num: str) -> dict | None:
         p_num = f"EP{p}" if not p.startswith("EP") else p
         for kind in ("A3", "A1"):
             px = document(p_num, kind)
-            if px:
+            pdate = (_dates(px, "B405") or _dates(px, "B430") or [None])[0] if px else None
+            if px and (as_of is None or (pdate and pdate <= as_of)):
                 for c in citations(px):
                     known.update(c["numbers"])
     return dict(num=num, a2_date=(_dates(x, "B430") or [None])[0], priority=min(pri) if pri else None,
-                claim=claim, parents=parents, known=sorted(known))
+                claim=claim, parents=parents, known=sorted(known), family_checked=False)
 
 
 def settlement(num: str, max_age_s: float | None = 12 * 3600) -> dict | None:
@@ -139,7 +146,12 @@ def settlement(num: str, max_age_s: float | None = 12 * 3600) -> dict | None:
         return None
     cits = citations(x)
     gold = sorted({n for c in cits if ("X" in c["category"] or "Y" in c["category"]) for n in c["numbers"]})
-    return dict(num=num, a3_date=(_dates(x, "B405") or [None])[0], citations=cits, gold=gold)
+    # The report is mailed to the applicant a median 33 days (19-37) before the A3 publishes, and
+    # from then it is in the public file. A question counts only if its round closed before this.
+    mailed = (re.search(r"<date-search-report-mailed>\s*<date>(\d{8})", x) or [None, None])[1]
+    done = (re.search(r"<date-search-completed>\s*<date>(\d{8})", x) or [None, None])[1]
+    return dict(num=num, a3_date=(_dates(x, "B405") or [None])[0], mailed=mailed, search_completed=done,
+                citations=cits, gold=gold)
 
 
 def direct(num: str) -> bool:
@@ -163,6 +175,23 @@ def open_questions(since: dt.date, until: dt.date, limit: int, direct_only: bool
         if direct_only and not direct(n):
             continue
         if document(n, "A3", 12 * 3600) is None:
+            out.append(n)
+    return out
+
+
+def replay_questions(since: dt.date, until: dt.date, limit: int) -> list[str]:
+    """Settled cases for REPLAY rounds: A2s published in [since, until] whose A3 is already out.
+    Replay shows the mechanism end to end on chain; it measures nothing about search skill,
+    because the answer is public, and the validator labels every replay result as such."""
+    nums, day = [], since
+    while day <= until:
+        nums += week_list(day).get("A2", [])
+        day += dt.timedelta(days=7)
+    out = []
+    for n in nums:
+        if len(out) >= limit:
+            break
+        if direct(n) and document(n, "A3") is not None:
             out.append(n)
     return out
 

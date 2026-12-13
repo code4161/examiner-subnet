@@ -25,6 +25,8 @@ def main():
     ap.add_argument("action", choices=["status", "subnet", "register"])
     ap.add_argument("--netuid", type=int)
     ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--max-burn", type=float, default=0.01,
+                    help="refuse a registration whose burn is above this many TAO (new testnet subnets start near 1)")
     args = ap.parse_args()
     raw = "" if sys.stdin.isatty() else sys.stdin.read().strip()
     secret = json.loads(raw) if raw else {}
@@ -60,9 +62,20 @@ def main():
     if args.action == "register":
         if args.netuid is None:
             sys.exit("--netuid is required")
+        # RegisterSubnet already puts the owner hotkey at uid 0; registering it again burns for nothing.
+        n = sub.query(("SubtensorModule", "SubnetworkN"), [args.netuid])
+        n = int(getattr(n, "value", n) or 0)
+        have = set()
+        for uid in range(n):
+            k = sub.query(("SubtensorModule", "Keys"), [args.netuid, uid])
+            have.add(str(getattr(k, "value", k)))
+        print("burn now", sub.query(("SubtensorModule", "Burn"), [args.netuid]), "rao; cap", args.max_burn, "TAO")
         for hk in HOTKEYS:
             w = bt.Wallet(WALLET, hk)
-            print(hk, run(bt.BurnedRegister(netuid=args.netuid, max_burn_tao=0.01), w))
+            if w.hotkey.ss58_address in have:
+                print(hk, "already registered, skipped")
+                continue
+            print(hk, run(bt.BurnedRegister(netuid=args.netuid, max_burn_tao=args.max_burn), w))
 
 
 if __name__ == "__main__":
