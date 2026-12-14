@@ -96,6 +96,10 @@ Reference miner:
 
     EXAMINER_OWNER_SS58=<owner hotkey address> python -I miner.py --netuid N --hotkey miner1 --strategy search
 
+Read-only view of a subnet from the chain, with no wallet: the round, the neurons, the owner's question list and each miner's sealed or revealed answers:
+
+    python -I view.py --netuid 708 --owner <owner hotkey address>
+
 Strategies: search (the claude CLI with web search and page reads), onesearch (one web search), copy (submits the known art) and spray (25 made-up numbers at 90%). The last two are attacks and must lose. The --dry flag plans every signed call without sending it.
 
 deploy/ holds the systemd units used on the testnet host: one validator, and one miner instance per hotkey.
@@ -110,6 +114,7 @@ deploy/ holds the systemd units used on the testnet host: one validator, and one
 | examiner/chain.py | every signed call, with a dry run on the same path, and the chain-history reads |
 | examiner/validator.py | publish, collect, settle, set weights |
 | examiner/miner.py | reference miners and attacks |
+| examiner/view.py | read-only view of a subnet from the chain |
 | examiner/setup_chain.py | subnet creation and registration |
 | examiner/test_*.py | the attacks above, each shown to lose, and the validator flow without a chain |
 | measurements/ | the probes behind the table above |
