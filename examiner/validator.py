@@ -202,7 +202,7 @@ def settle(s, sub, now_block):
         if q["settled"]:
             continue
         close = P.close_block(q["round"])
-        if now_block <= close:
+        if now_block <= close + P.REVEAL_GRACE_BLOCKS:   # reveals land after the close; wait for them
             continue
         try:
             st = epo.settlement(num)

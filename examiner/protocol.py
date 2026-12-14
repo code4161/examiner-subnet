@@ -17,6 +17,12 @@ QUESTIONS_PER_ROUND = 4      # direct filings are about 22 a week (sample of 80 
 REPLAY_PER_ROUND = 4
 BLOCK_SECONDS = 12
 CLOSE_MARGIN_BLOCKS = 25     # answers must land this many blocks before the close
+# The chain reveals a sealed answer when its drand round arrives, a few blocks after the close
+# (round 1201: close 8,654,400, reveals at 8,654,408). Nothing about round r is final until this
+# many blocks after its close: the validator settles only after it, and a miner seals round r+1
+# only after it, because a new commitment replaces a miner's pending one before it is revealed
+# (miner3 lost its round 1201 answer that way, 2026-12-13).
+REVEAL_GRACE_BLOCKS = 150    # 30 minutes
 PREFIX = "ex2"
 
 

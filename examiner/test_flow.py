@@ -53,11 +53,11 @@ def run_collect(s, commits, reveals):
     return fc
 
 
-def settle(s, mailed):
+def settle(s, mailed, at=None):
     fc = FakeChain({})
     st = dict(a3_date="20270115", mailed=mailed, search_completed=None, gold=GOLD, citations=[])
     with mock.patch.object(V.epo, "settlement", return_value=st), mock.patch.object(V.chain, "block_time", fc.block_time):
-        V.settle(s, None, CLOSE + 10)
+        V.settle(s, None, at if at is not None else CLOSE + P.REVEAL_GRACE_BLOCKS + 1)
 
 
 class Flow(unittest.TestCase):
@@ -115,6 +115,21 @@ class Flow(unittest.TestCase):
         settle(s, mailed="20261209")     # mailed before the round closed (2026-12-13)
         self.assertEqual(s["scores"][NUM], {})
         self.assertIn("public", s["questions"][NUM]["settled"]["void"])
+
+    def test_no_settlement_before_the_reveals_can_land(self):
+        """Round 1201: settled at the first pass after the close, before any reveal was on chain."""
+        s = state("replay")
+        settle(s, mailed="20200101", at=CLOSE + 10)
+        self.assertIsNone(s["questions"][NUM]["settled"])
+        self.assertNotIn(NUM, s["scores"])
+        run_collect(s, {("A", CLOSE + 8): START + 100}, [revealed("A", 1, CLOSE + 8, [("US10961736", 0.5)])])
+        settle(s, mailed="20200101")
+        self.assertGreater(s["scores"][NUM]["A"], 0)
+
+    def test_miner_waits_for_its_previous_reveal_before_sealing(self):
+        import miner
+        self.assertFalse(miner.may_seal(RND, START + 10))
+        self.assertTrue(miner.may_seal(RND, START + P.REVEAL_GRACE_BLOCKS))
 
     def test_replay_is_not_voided_and_is_labelled(self):
         s = state("replay")

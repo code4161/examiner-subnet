@@ -135,6 +135,12 @@ def fit(rnd: int, answers: dict[str, list[tuple[str, float]]], reveal: int) -> s
         ans[q] = ans[q][:-1]
 
 
+def may_seal(rnd: int, block: int) -> bool:
+    """A new commitment replaces this hotkey's pending one, so round rnd is sealed only once the
+    previous round's answer has had time to be revealed."""
+    return block >= P.close_block(rnd - 1) + P.REVEAL_GRACE_BLOCKS
+
+
 def one_pass(args, sub, done: dict) -> None:
     block = sub.block
     got = current_questions(sub, args.netuid)
@@ -146,6 +152,8 @@ def one_pass(args, sub, done: dict) -> None:
         return
     prev = done.get(str(rnd))
     if rnd != P.round_of(block) or (prev and sum(prev.get("refs", {}).values()) > 0):
+        return
+    if not may_seal(rnd, block):
         return
     if P.close_block(rnd) - block <= P.CLOSE_MARGIN_BLOCKS + 10:
         print(f"round {rnd}: too close to the close to answer", flush=True)
